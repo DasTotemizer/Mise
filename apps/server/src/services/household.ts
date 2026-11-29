@@ -1,4 +1,4 @@
-import { and, eq, gte, lte, desc } from 'drizzle-orm';
+import { and, eq, gte, lte, lt, desc } from 'drizzle-orm';
 import {
   budgetSummary,
   effectiveExpiry,
@@ -169,7 +169,7 @@ export class HouseholdData {
     const prices = (await this.db
       .select()
       .from(s.prices)
-      .where(and(this.live(s.prices), gte(s.prices.observedOn, `${month}-01`), lte(s.prices.observedOn, `${month}-31`)))) as unknown as PriceObservation[];
+      .where(and(this.live(s.prices), gte(s.prices.observedOn, `${month}-01`), lt(s.prices.observedOn, nextMonthStart(month))))) as unknown as PriceObservation[];
     const [b] = await this.db
       .select()
       .from(s.budgets)
@@ -187,4 +187,9 @@ export class HouseholdData {
     const r = (await this.routines()).find((x) => x.active && x.slot === slot && x.weekdays.includes(isoWeekday(today)));
     return r?.title ?? null;
   }
+}
+
+function nextMonthStart(month: string): string {
+  const [y, m] = month.split('-').map(Number);
+  return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
 }
