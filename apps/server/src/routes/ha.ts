@@ -80,7 +80,9 @@ export function haRoutes(app: FastifyInstance, db: DB) {
 
   app.post('/api/ha/shopping', async (req) => {
     const a = await guard(req);
-    const body = z.object({ text: z.string().trim().min(1).max(120), quantity: z.number().positive().max(100).optional() }).parse(req.body);
+    const raw = z.object({ text: z.string().trim().min(1).max(120), quantity: z.number().positive().max(100).optional() }).parse(req.body);
+    const split = splitQuantity(raw.text);
+    const body = { text: split.text, quantity: raw.quantity ?? split.quantity };
     const data = new HouseholdData(db, a.householdId);
     const listId = await data.mainListId();
     if (!listId) throw new AppError('no_list', 'No shopping list exists', 409);
@@ -117,7 +119,12 @@ export function haRoutes(app: FastifyInstance, db: DB) {
     const fields: Record<string, unknown> = {};
     // Ticking in Home Assistant means "in the trolley", never "in stock".
     if (body.status) fields.state = body.status === 'completed' ? 'in_trolley' : 'needed';
-    if (body.text) fields.text = body.text;
+    if (body.text) {
+      // HA sends back the summary we gave it ("Bread ×2"), so split the quantity off again.
+      const t = splitQuantity(body.text);
+      fields.text = t.text;
+      if (t.quantity) fields.quantity = t.quantity;
+    }
     const [item] = await db.select().from(s.listItems).where(and(eq(s.listItems.id, id), eq(s.listItems.householdId, a.householdId))).limit(1);
     if (!item) throw new AppError('not_found', 'Item not found', 404);
     const res = await runCommand(db, { householdId: a.householdId, userId: a.userId, via: 'ha' }, {
@@ -183,6 +190,14 @@ export function haRoutes(app: FastifyInstance, db: DB) {
     for (const u of target) n += await sendPush(db, u.id, { title: body.shop ? `Near ${body.shop}` : 'Near a shop', body: `${items.length} item${items.length === 1 ? '' : 's'} on the shopping list`, url: '/shopping', tag: 'near-shop' });
     return { ok: true, notified: n };
   });
+}
+
+/** "Bread ×2" or "Bread x 2" → { text: "Bread", quantity: 2 }. */
+export function splitQuantity(input: string): { text: string; quantity?: number } {
+  const m = /^(.*\S)\s*[×x]\s*(\d+(?:\.\d+)?)$/i.exec(input.trim());
+  if (!m) return { text: input.trim() };
+  const q = Number(m[2]);
+  return q > 0 && q <= 100 ? { text: m[1], quantity: q } : { text: input.trim() };
 }
 
 export async function answer(data: HouseholdData, q: string): Promise<string> {

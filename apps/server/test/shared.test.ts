@@ -97,3 +97,13 @@ describe('recipes', () => {
     expect(parseIngredientLine('1 onion').name).toBe('onion');
   });
 });
+
+describe('Home Assistant shopping summaries', () => {
+  it('splits a trailing quantity off', async () => {
+    const { splitQuantity } = await import('../src/routes/ha.js');
+    expect(splitQuantity('Bread ×2')).toEqual({ text: 'Bread', quantity: 2 });
+    expect(splitQuantity('Eggs x 12')).toEqual({ text: 'Eggs', quantity: 12 });
+    expect(splitQuantity('Wholemeal bread')).toEqual({ text: 'Wholemeal bread' });
+    expect(splitQuantity('Box')).toEqual({ text: 'Box' });
+  });
+});

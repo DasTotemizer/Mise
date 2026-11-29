@@ -7,9 +7,7 @@ await build({
   format: 'esm',
   outdir: 'dist',
   sourcemap: true,
-  packages: 'external',
-  // The shared workspace package is TypeScript source, so bundle it in.
-  external: [],
+  // Bundle our own code and the TypeScript-source workspace package; leave npm packages external.
   plugins: [
     {
       name: 'bundle-shared',

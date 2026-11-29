@@ -1,0 +1,132 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Mise",
+        "description": "In Mise, open Settings, then Integrations, turn on Home Assistant and create a token.",
+        "data": {
+          "url": "Mise address",
+          "token": "Home Assistant token"
+        },
+        "data_description": {
+          "url": "For example http://192.168.1.20:3000",
+          "token": "Starts with mise_"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Mise token",
+        "description": "The token stopped working. Create a new one in Mise settings.",
+        "data": {
+          "token": "Home Assistant token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach Mise at that address.",
+      "invalid_auth": "The token was refused, or Home Assistant is turned off in Mise settings."
+    },
+    "abort": {
+      "already_configured": "This Mise server is already set up.",
+      "reauth_successful": "Token updated."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stock_items": {
+        "name": "Items in stock"
+      },
+      "low_stock": {
+        "name": "Running low"
+      },
+      "expiring": {
+        "name": "Use soon"
+      },
+      "shopping": {
+        "name": "Shopping list items"
+      },
+      "next_meal": {
+        "name": "Next meal"
+      },
+      "budget_remaining": {
+        "name": "Budget left"
+      },
+      "spent_this_month": {
+        "name": "Spent this month"
+      }
+    },
+    "binary_sensor": {
+      "holiday": {
+        "name": "Holiday Mode"
+      },
+      "cooking": {
+        "name": "Cooking"
+      },
+      "over_budget": {
+        "name": "Over budget"
+      }
+    },
+    "todo": {
+      "shopping_list": {
+        "name": "Shopping list"
+      }
+    }
+  },
+  "services": {
+    "add_to_shopping_list": {
+      "name": "Add to shopping list",
+      "description": "Adds an item to the Mise shopping list.",
+      "fields": {
+        "item": {
+          "name": "Item",
+          "description": "What to buy."
+        },
+        "quantity": {
+          "name": "Quantity",
+          "description": "How many."
+        }
+      }
+    },
+    "add_stock": {
+      "name": "Add stock",
+      "description": "Records something you have in. Mise matches it to a known product.",
+      "fields": {
+        "item": {
+          "name": "Item",
+          "description": "The product."
+        },
+        "quantity": {
+          "name": "Quantity",
+          "description": "How many."
+        }
+      }
+    },
+    "ask": {
+      "name": "Ask Mise",
+      "description": "Asks a simple question, such as what's for dinner or what to use up. Returns speech.",
+      "fields": {
+        "question": {
+          "name": "Question",
+          "description": "The question."
+        }
+      }
+    },
+    "presence": {
+      "name": "Presence",
+      "description": "Tells Mise someone is near a shop, so it can send a shopping list reminder.",
+      "fields": {
+        "event": {
+          "name": "Event",
+          "description": "near_shop or arriving_home."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Mise display name to notify. Empty notifies everyone."
+        },
+        "shop": {
+          "name": "Shop",
+          "description": "Shop name for the notification."
+        }
+      }
+    }
+  }
+}
