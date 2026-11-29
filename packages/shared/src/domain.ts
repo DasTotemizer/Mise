@@ -89,14 +89,25 @@ export function expiryStatus(dateIso: string | null, today = todayISO(), soonDay
   return 'ok';
 }
 
+function friendlyDate(iso: string, today: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  const opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' };
+  if (iso.slice(0, 4) !== today.slice(0, 4)) opts.year = 'numeric';
+  return d.toLocaleDateString('en-GB', opts);
+}
+
+/** e.g. "Use by tomorrow", "Best before Fri 4 Dec", "Estimated: use within 2 days". */
 export function describeExpiry(e: EffectiveExpiry, today = todayISO()): string {
   if (!e.date) return 'No date';
   const diff = daysBetween(today, e.date);
-  const prefix = e.confidence === 'estimated' ? 'Est. ' : '';
-  if (diff < 0) return `${prefix}${e.kind === 'best_before' ? 'past best before' : 'expired'} ${-diff}d ago`;
-  if (diff === 0) return `${prefix}${e.kind === 'best_before' ? 'best before' : 'use by'} today`;
-  if (diff === 1) return `${prefix}tomorrow`;
-  return `${prefix}${diff} days`;
+  const label = e.confidence === 'estimated' ? 'Estimated' : e.label;
+  if (diff < 0) {
+    const ago = -diff === 1 ? 'yesterday' : `${-diff} days ago`;
+    return e.kind === 'best_before' ? `Best before passed ${ago}` : `${label} date passed ${ago}`;
+  }
+  if (diff === 0) return `${label} today`;
+  if (diff === 1) return `${label} tomorrow`;
+  return `${label} ${friendlyDate(e.date, today)}`;
 }
 
 /* ------------------------------------------------------------------ */

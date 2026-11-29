@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDays,
+  describeExpiry,
   detectRetailer,
   effectiveExpiry,
   expiryStatus,
@@ -22,6 +23,13 @@ describe('dates and expiry', () => {
     const e = effectiveExpiry({ printedExpiry: '2026-12-02', expiryKind: 'use_by', estimatedExpiry: '2026-12-10', expiryConfidence: 'confirmed' });
     expect(e.date).toBe('2026-12-02');
     expect(e.confidence).toBe('confirmed');
+  });
+  it('describes dates in words with the date type', () => {
+    const ub = { date: '2026-12-04', confidence: 'confirmed' as const, kind: 'use_by' as const, label: 'Use by' };
+    expect(describeExpiry(ub, '2026-11-29')).toBe('Use by Fri 4 Dec');
+    expect(describeExpiry({ ...ub, date: '2026-11-30' }, '2026-11-29')).toBe('Use by tomorrow');
+    expect(describeExpiry({ ...ub, date: '2026-11-27' }, '2026-11-29')).toBe('Use by date passed 2 days ago');
+    expect(describeExpiry({ ...ub, confidence: 'estimated', kind: null, label: 'Estimated' }, '2026-11-29')).toBe('Estimated Fri 4 Dec');
   });
   it('flags soon and past dates', () => {
     expect(expiryStatus('2026-11-28', '2026-11-29')).toBe('expired');
