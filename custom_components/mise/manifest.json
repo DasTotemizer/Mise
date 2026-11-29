@@ -1,0 +1,11 @@
+{
+  "domain": "mise",
+  "name": "Mise",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/DasTotemizer/Mise/blob/main/docs/home-assistant.md",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/DasTotemizer/Mise/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

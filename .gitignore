@@ -1,8 +1,11 @@
-node_modules/
-dist/
-.env
 *.log
-data/
-test-results/
-playwright-report/
 .DS_Store
+.env
+__pycache__/
+apps/server/dist/
+apps/web/dist/
+data/
+dist/
+node_modules/
+playwright-report/
+test-results/

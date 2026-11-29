@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Mise</Name>
+  <Repository>ghcr.io/dastotemizer/mise:latest</Repository>
+  <Registry>https://github.com/DasTotemizer/Mise/pkgs/container/mise</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/DasTotemizer/Mise/issues</Support>
+  <Project>https://github.com/DasTotemizer/Mise</Project>
+  <Overview>Self-hosted household kitchen app: stock, shopping, recipes, meal planning, budget and Home Assistant. Needs a PostgreSQL 16 container.</Overview>
+  <Category>Productivity: Tools:</Category>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <Icon>https://raw.githubusercontent.com/DasTotemizer/Mise/main/apps/web/public/icon-512.png</Icon>
+  <Config Name="Web port" Target="8080" Default="8080" Mode="tcp" Description="Port for the app" Type="Port" Display="always" Required="true" Mask="false">8080</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/mise" Mode="rw" Description="Photos, uploads and backups" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/mise</Config>
+  <Config Name="DATABASE_URL" Target="DATABASE_URL" Default="postgres://mise:PASSWORD@IP-OF-UNRAID:5432/mise" Mode="" Description="Connection to your PostgreSQL 16 container" Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="MISE_SECRET_KEY" Target="MISE_SECRET_KEY" Default="" Mode="" Description="Random 64 character key (openssl rand -hex 32). Keep a copy." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="PUBLIC_URL" Target="PUBLIC_URL" Default="https://mise.example.com" Mode="" Description="The address you open Mise on" Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="SECURE_COOKIES" Target="SECURE_COOKIES" Default="true" Mode="" Description="false only if you use plain http" Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="TZ" Target="TZ" Default="Europe/London" Mode="" Description="Time zone" Type="Variable" Display="advanced" Required="false" Mask="false">Europe/London</Config>
+</Container>
