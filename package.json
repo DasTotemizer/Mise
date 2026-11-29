@@ -1,0 +1,20 @@
+{
+  "name": "mise",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Self-hosted household kitchen app: inventory, shopping, recipes, meal planning, budget and Home Assistant.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm --filter @mise/shared build && pnpm --filter @mise/web build && pnpm --filter @mise/server build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "e2e": "playwright test --config e2e/playwright.config.ts",
+    "db:generate": "pnpm --filter @mise/server db:generate"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "typescript": "5.9.3"
+  }
+}
